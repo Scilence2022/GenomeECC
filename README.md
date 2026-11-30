@@ -24,6 +24,34 @@ python -m pip install -e '.[dev]'
 
 [Bioconda builds by platform](https://anaconda.org/channels/bioconda/packages/khmer/files)
 
+## Native C prototype
+
+Build the optional `genome-ecc-c` CLI with a POSIX C11 toolchain, CMake 3.16
+or later, pkg-config, OpenSSL libcrypto, json-c 0.15 or later, and zlib.
+
+```sh
+cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --parallel
+build/native/genome-ecc-c --help
+```
+
+The C CLI reads and writes v2 and both legacy ECC layouts and supports
+`encode`, `info`, `verify --exact`, and `recover`. It uses an exact k-mer
+table for read assembly, with memory use proportional to the number of
+distinct k-mers. It accepts plain or gzip-compressed FASTA and FASTQ reads.
+The recovered FASTA is published after all sequence checksums pass.
+
+```sh
+build/native/genome-ecc-c encode -g reference.fna -o genome.ecc
+build/native/genome-ecc-c recover -e genome.ecc --reads reads_R1.fq.gz reads_R2.fq.gz \
+  -o recovered.fna
+build/native/genome-ecc-c verify -e genome.ecc -g recovered.fna
+```
+
+After installing the Python test dependencies, run the C interoperability
+and recovery tests with `python -m pytest native/tests`. Set
+`GENOMEECC_NATIVE_BIN` if the executable is outside `build/native`.
+
 ## Encode and verify
 
 ```sh
